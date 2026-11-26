@@ -1,26 +1,40 @@
 # ChatPDF – AI Document Assistant
 
-A Flask-based PDF document assistant. Upload a text-based PDF, ask questions about its content, view relevant page references, and generate an extractive summary.
+**Live application:** https://chatpdf-ai-assistant.onrender.com  
+**GitHub repository:** https://github.com/likithadilli366/ChatPDF-AI-Assistant
+
+ChatPDF is a Flask web application for exploring text-based PDF documents. Upload a PDF, ask questions about its contents, view relevant source page references, and generate an extractive summary.
+
+## Live demo
+
+👉 https://chatpdf-ai-assistant.onrender.com
+
+> The live URL is supplied by the project owner. A Render free web service may take a little time to wake up after inactivity.
 
 ## Features
 
 - Upload PDF files up to 15 MB
-- Extract text and split it into overlapping chunks
+- Extract selectable text from PDF pages
+- Split text into overlapping chunks while retaining page numbers
 - Retrieve relevant passages using TF-IDF and cosine similarity
 - Ask questions about the uploaded document
 - Display source page references
-- Generate a lightweight extractive summary
+- Generate an extractive summary
 - Responsive HTML, CSS, and JavaScript interface
 - No paid AI API key required
 
-## Technology
+## Technology stack
 
-- Python and Flask
-- PyMuPDF for PDF text extraction
-- Scikit-learn and TF-IDF for document retrieval
-- NumPy
-- HTML, CSS, JavaScript
-- Gunicorn for production serving
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Backend language |
+| Flask | Web framework |
+| PyMuPDF | PDF text extraction |
+| Scikit-learn | TF-IDF and similarity search |
+| NumPy | Numerical operations |
+| HTML5, CSS3, JavaScript | Frontend |
+| Gunicorn | Production WSGI server |
+| Render | Cloud hosting |
 
 ## Project structure
 
@@ -29,8 +43,9 @@ ChatPDF-AI-Assistant/
 ├── app.py
 ├── requirements.txt
 ├── Procfile
-├── README.md
+├── .python-version
 ├── .gitignore
+├── README.md
 ├── templates/
 │   └── index.html
 └── static/
@@ -42,117 +57,103 @@ ChatPDF-AI-Assistant/
 
 ## Run locally
 
-1. Install Python 3.10 or newer.
-2. Open this folder in VS Code.
-3. Create and activate a virtual environment.
-
-Windows:
+### 1. Clone the repository
 
 ```bash
-py -m venv venv
-venv\Scripts\activate
+git clone https://github.com/likithadilli366/ChatPDF-AI-Assistant.git
+cd ChatPDF-AI-Assistant
+```
+
+### 2. Create and activate a virtual environment
+
+Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
 macOS/Linux:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 ```
 
-4. Install dependencies:
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-5. Start the app:
+### 4. Run the application
 
 ```bash
 python app.py
 ```
 
-6. Open `http://127.0.0.1:5000` in your browser.
+Open http://127.0.0.1:5000 in your browser.
+
+## How to use
+
+1. Open the application and upload a text-based PDF.
+2. Wait for the document to be processed.
+3. Type a question or choose a suggested question.
+4. Review the matching passages and their page references.
+5. Select **Summarize PDF** to generate an extractive summary.
+6. Remove the current document before uploading another one.
 
 ## How it works
 
 1. PyMuPDF extracts selectable text from each PDF page.
-2. The text is split into overlapping chunks while retaining page numbers.
+2. Text is divided into overlapping chunks, with each chunk retaining its page number.
 3. Scikit-learn creates TF-IDF vectors for the chunks.
-4. A user's question is vectorized and compared with the document chunks using cosine similarity.
-5. The best matching passages are returned with their page references.
-6. The summary feature selects representative sentences from the document.
+4. The user's question is converted into a TF-IDF vector.
+5. Cosine similarity ranks document chunks by relevance.
+6. The application returns matching passages and their source page numbers.
 
-This is a lightweight retrieval-based assistant, not a generative large language model. It returns relevant source passages so users can verify the information in the PDF. Scanned/image-only PDFs require OCR, which is not included in this version.
+The summary feature selects representative sentences from the extracted text.
 
-## GitHub upload
+**Technical note:** This version uses retrieval-based document search; it does not use a generative large language model (LLM). It returns relevant passages from the PDF rather than generating free-form answers. Scanned/image-only PDFs are not supported because OCR is not included.
 
-Create a new empty repository on GitHub, then run these commands in the project folder:
+## Render deployment
 
-```bash
-git init
-git add .
-git commit -m "Initial commit - ChatPDF AI Assistant"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/ChatPDF-AI-Assistant.git
-git push -u origin main
-```
+This project is configured for a Render Python Web Service.
 
-Replace `YOUR-USERNAME` with your GitHub username.
+| Setting | Value |
+|---|---|
+| Repository | `https://github.com/likithadilli366/ChatPDF-AI-Assistant` |
+| Branch | `main` |
+| Runtime | Python 3 |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn --workers 1 --threads 4 --timeout 120 app:app` |
 
-## Deploy on Render
+Set this environment variable in Render:
 
-1. Push the project to GitHub.
-2. Sign in to Render and create a new **Web Service**.
-3. Connect the GitHub repository.
-4. Choose the Python runtime.
-5. Set the build command:
+- `SECRET_KEY`: a long, randomly generated secret. Keep it private and do not commit it to GitHub.
 
-```bash
-pip install -r requirements.txt
-```
-
-6. Set the start command:
-
-```bash
-gunicorn --workers 1 --threads 4 --timeout 120 app:app
-```
-
-7. Add an environment variable:
-
-```text
-SECRET_KEY = a-long-random-secret-value
-```
-
-8. Select an available free instance option if offered to your account and region.
-9. Click **Deploy** and wait for the build to finish.
-10. Open the generated `onrender.com` URL.
-
-Render free services may sleep when idle and can take time to wake up. Free-instance availability and limits can change.
-
-## Important deployment notes
-
-- The app currently keeps parsed document data in process memory. Use one Gunicorn worker as configured in the Procfile.
-- Uploaded document data is temporary and may disappear when the service restarts or redeploys.
-- For production or multiple users, move document storage and processing state to persistent storage, add authentication, rate limiting, and stronger isolation between users.
-- Do not upload confidential or sensitive documents to a public demo.
+The `.python-version` file requests Python 3.12.10. See the [official Render Flask deployment guide](https://render.com/docs/deploy-flask).
 
 ## Resume description
 
-**ChatPDF – AI Document Assistant**
-- Developed a PDF question-answering web application using Python, Flask, PyMuPDF, and Scikit-learn.
-- Implemented PDF text extraction, overlapping text chunking, TF-IDF similarity retrieval, and page-level source references.
-- Built a responsive interface with HTML, CSS, and JavaScript, including document upload, question answering, and extractive summaries.
-- Deployed the application using Gunicorn and Render.
+**ChatPDF – AI Document Assistant | Python, Flask, Scikit-learn, PyMuPDF, HTML, CSS, JavaScript**
 
-## Future improvements
+- Developed a web-based PDF document assistant using Python and Flask.
+- Implemented PDF text extraction, overlapping text chunking, and TF-IDF-based retrieval using cosine similarity.
+- Added document question search, source page references, and extractive summaries.
+- Built a responsive frontend using HTML, CSS, and JavaScript and deployed the application on Render.
 
-- Add OCR for scanned PDFs.
-- Add semantic embeddings and a vector database.
-- Integrate a large language model for natural-language answer generation.
-- Add user authentication and persistent document storage.
-- Support multiple PDFs and conversation history.
+**Live demo:** https://chatpdf-ai-assistant.onrender.com  
+**Source code:** https://github.com/likithadilli366/ChatPDF-AI-Assistant
+
+## Limitations and future improvements
+
+- Supports PDFs with selectable text; OCR can be added for scanned PDFs.
+- Document data is held in process memory and may be lost when the service restarts or redeploys.
+- This is an educational and portfolio project. Production use should add authentication, per-user document isolation, persistent storage, rate limiting, and stronger file validation.
+- Future enhancements could include semantic embeddings, a vector database, optional LLM-generated answers, multiple-document search, and conversation history.
 
 ## License
 
-This project is provided for educational and portfolio use.
+For educational and portfolio use.
