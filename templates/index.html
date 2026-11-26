@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ChatPDF is a PDF document assistant that helps you search, ask questions, and summarize documents.">
+  <title>ChatPDF — AI Document Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-icon">✦</span>
+        <span>chat<span class="brand-accent">pdf</span></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <button class="new-chat" id="newDocumentBtn"><span>＋</span> New document</button>
+      <div class="sidebar-note">
+        <div class="note-icon">✧</div>
+        <div>
+          <strong>Your documents, understood.</strong>
+          <p>Upload a PDF and explore its content with focused questions.</p>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <span>Private session workspace</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR AI READING COMPANION</div>
+          <h1>Chat with your documents</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="secure-label"><span>✓</span> Document-grounded answers</span>
+          <div class="avatar">AI</div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="document-panel">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">STEP 01</div>
+              <h2>Your document</h2>
+            </div>
+            <span class="step-pill">PDF</span>
+          </div>
+
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+            <div class="upload-icon">↑</div>
+            <h3>Drop your PDF here</h3>
+            <p>or <button class="text-button" id="browseBtn">browse files</button> from your computer</p>
+            <span class="file-limit">PDF files only · Up to 15 MB</span>
+          </div>
+
+          <div class="document-card {% if not document %}hidden{% endif %}" id="documentCard">
+            <div class="pdf-icon">PDF</div>
+            <div class="document-details">
+              <strong id="documentName">{{ document.filename if document else 'Document.pdf' }}</strong>
+              <span id="documentMeta">
+                {% if document %}{{ document.page_count }} pages · {{ document.word_count }} words{% else %}Waiting for upload{% endif %}
+              </span>
+            </div>
+            <button class="icon-button" id="removeDocumentBtn" title="Remove document">×</button>
+          </div>
+
+          <div class="document-tips">
+            <div class="tips-title"><span>✧</span> GET BETTER ANSWERS</div>
+            <p>Ask clear questions about topics, definitions, important points, or specific sections in your PDF.</p>
+          </div>
+
+          <div class="feature-list">
+            <div><span class="feature-check">✓</span> Answers from your PDF</div>
+            <div><span class="feature-check">✓</span> Page references</div>
+            <div><span class="feature-check">✓</span> Quick document summary</div>
+          </div>
+        </div>
+
+        <div class="chat-panel">
+          <div class="chat-heading">
+            <div>
+              <div class="eyebrow">STEP 02</div>
+              <h2>Ask your document</h2>
+            </div>
+            <button class="summary-button" id="summaryBtn" disabled><span>✧</span> Summarize PDF</button>
+          </div>
+
+          <div class="chat-content" id="chatContent">
+            <div class="welcome-state" id="welcomeState">
+              <div class="welcome-orb"><span>✦</span></div>
+              <div class="eyebrow">MEET YOUR DOCUMENT ASSISTANT</div>
+              <h2>Let's make your PDF<br><span>easier to understand.</span></h2>
+              <p>Upload a document to get started. Ask questions, explore key ideas, and find information without reading every page.</p>
+              <div class="suggestion-grid">
+                <button class="suggestion" data-question="Give me an overview of this document."><span>✧</span><span><strong>Document overview</strong><small>What is this PDF about?</small></span><b>↗</b></button>
+                <button class="suggestion" data-question="What are the most important points?"><span>☷</span><span><strong>Key takeaways</strong><small>Find the main points</small></span><b>↗</b></button>
+                <button class="suggestion" data-question="Explain the important concepts in simple words."><span>⌘</span><span><strong>Explain concepts</strong><small>Make complex ideas simple</small></span><b>↗</b></button>
+                <button class="suggestion" data-question="List the important definitions in this document."><span>≡</span><span><strong>Important definitions</strong><small>Find key terminology</small></span><b>↗</b></button>
+              </div>
+            </div>
+            <div class="messages" id="messages"></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="composer" id="composer">
+              <textarea id="questionInput" rows="1" placeholder="Upload a PDF to start asking questions..." disabled></textarea>
+              <button id="sendBtn" class="send-button" disabled aria-label="Send question">↑</button>
+            </div>
+            <div class="composer-footer"><span>Enter to send · Shift + Enter for a new line</span><span>Answers are based on document text</span></div>
+          </div>
+        </div>
+      </section>
+      <footer class="footer">CHATPDF <span>·</span> READ LESS. UNDERSTAND MORE.</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
